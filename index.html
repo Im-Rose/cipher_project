@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cipher Lab — Classical Cryptography Simulator</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <span class="kicker">Cipher Lab · Step by Step</span>
+  <h1>Classical Cipher Simulator</h1>
+  <p class="tagline">Three foundational substitution and matrix ciphers — read how each one works, then encrypt and decrypt your own messages.</p>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" data-target="mono"><span class="num">Step 01</span>Monoalphabetic Cipher</button>
+  <button class="tab-btn" data-target="playfair"><span class="num">Step 02</span>Playfair Cipher</button>
+  <button class="tab-btn" data-target="hill"><span class="num">Step 03</span>Hill Cipher</button>
+</nav>
+
+<main>
+
+  <!-- ================= MONOALPHABETIC ================= -->
+  <section class="cipher active" id="mono">
+    <div class="panel">
+      <h2><span class="eyebrow">Definition</span>Monoalphabetic Substitution Cipher</h2>
+      <div class="definition">
+        <p>A <strong>monoalphabetic cipher</strong> replaces every letter of the plaintext with a fixed corresponding letter from a scrambled (shuffled) alphabet. The mapping between plain letters and cipher letters is <strong>one-to-one and constant</strong> throughout the message — each plaintext letter always maps to the same ciphertext letter.</p>
+        <span class="formula">C = key[ P ]   (substitution table lookup)
+P = key⁻¹[ C ] (reverse lookup for decryption)</span>
+        <ol class="steps">
+          <li>Choose a 26-letter <strong>key alphabet</strong> — a permutation of A–Z (e.g. derived from a keyword).</li>
+          <li>For each plaintext letter, find its position in A–Z and substitute the letter at the same position in the key alphabet.</li>
+          <li>Non-alphabet characters (spaces, digits, punctuation) pass through unchanged.</li>
+          <li>To decrypt, build the reverse map and substitute back.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2><span class="eyebrow">Setup</span>Substitution Key</h2>
+      <div class="field">
+        <label for="mono-key">Cipher alphabet (26 letters, A–Z scrambled)</label>
+        <input type="text" id="mono-key" maxlength="26" value="QWERTYUIOPASDFGHJKLZXCVBNM">
+        <p class="hint">Each letter A–Z maps positionally to this string. Edit it or click "Randomize" to generate a new key.</p>
+      </div>
+      <div class="btn-row">
+        <button class="action secondary" id="mono-randomize">Randomize Key</button>
+        <button class="action secondary" id="mono-show-table">Show Mapping Table</button>
+      </div>
+      <div id="mono-table-wrap"></div>
+    </div>
+
+    <div class="panel">
+      <h2><span class="eyebrow">Operation</span>Encrypt / Decrypt</h2>
+      <div class="field">
+        <label for="mono-input">Message</label>
+        <textarea id="mono-input" rows="3" placeholder="Type your message here...">Attack at dawn</textarea>
+      </div>
+      <div class="btn-row">
+        <button class="action" id="mono-encrypt">Encrypt</button>
+        <button class="action" id="mono-decrypt">Decrypt</button>
+        <button class="action secondary" id="mono-clear">Clear</button>
+      </div>
+      <div class="output-block">
+        <label>Result</label>
+        <div class="output-text" id="mono-output">—</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PLAYFAIR ================= -->
+  <section class="cipher" id="playfair">
+    <div class="panel">
+      <h2><span class="eyebrow">Definition</span>Playfair Cipher</h2>
+      <div class="definition">
+        <p>The <strong>Playfair cipher</strong> is a digraph (pair-of-letters) substitution cipher invented by Charles Wheatstone in 1854. It encrypts pairs of letters using a <strong>5×5 grid</strong> built from a keyword, where the letters <strong>I and J share a cell</strong> and J is typically removed from plaintext.</p>
+        <span class="formula">Grid: 5×5 matrix of unique letters from KEY + remaining alphabet (no J)
+Rule 1 (same row):    each letter → letter to its right (wrap around)
+Rule 2 (same column): each letter → letter below it (wrap around)
+Rule 3 (rectangle):   each letter → letter in its own row,
+                       at the column of the other letter</span>
+        <ol class="steps">
+          <li>Build the 5×5 key square: write the keyword (deduplicated, J→I) followed by remaining letters A–Z (excluding J).</li>
+          <li>Split the plaintext into digraphs (pairs). If both letters of a pair are the same, insert a filler ("X") between them. Pad with "X" if the message has an odd length.</li>
+          <li>For each pair, locate both letters in the grid and apply the row, column, or rectangle rule above.</li>
+          <li>To decrypt, apply the same rules in reverse — shift left for rows, shift up for columns; rectangle swap is its own inverse.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2><span class="eyebrow">Setup</span>Keyword &amp; Key Square</h2>
+      <div class="field">
+        <label for="pf-key">Keyword</label>
+        <input type="text" id="pf-key" value="MONARCHY">
+        <p class="hint">Letters repeat? Duplicates are removed automatically. J is merged into I.</p>
+      </div>
+      <div class="btn-row">
+        <button class="action secondary" id="pf-build">Build Key Square</button>
+      </div>
+      <div id="pf-square-wrap"></div>
+    </div>
+
+    <div class="panel">
+      <h2><span class="eyebrow">Operation</span>Encrypt / Decrypt</h2>
+      <div class="field">
+        <label for="pf-input">Message</label>
+        <textarea id="pf-input" rows="3" placeholder="Type your message here...">Instruments</textarea>
+      </div>
+      <div class="btn-row">
+        <button class="action" id="pf-encrypt">Encrypt</button>
+        <button class="action" id="pf-decrypt">Decrypt</button>
+        <button class="action secondary" id="pf-clear">Clear</button>
+      </div>
+      <div class="output-block">
+        <label>Result</label>
+        <div class="output-text" id="pf-output">—</div>
+      </div>
+      <div class="log" id="pf-log">Digraph steps will appear here after encryption or decryption.</div>
+    </div>
+  </section>
+
+  <!-- ================= HILL ================= -->
+  <section class="cipher" id="hill">
+    <div class="panel">
+      <h2><span class="eyebrow">Definition</span>Hill Cipher</h2>
+      <div class="definition">
+        <p>The <strong>Hill cipher</strong>, developed by Lester Hill in 1929, is a polygraphic substitution cipher based on <strong>linear algebra</strong>. Plaintext letters are grouped into vectors of size <em>n</em> and encrypted by multiplying with an <em>n × n</em> key matrix, modulo 26.</p>
+        <span class="formula">Encryption:  C = (K · P) mod 26
+Decryption:  P = (K⁻¹ · C) mod 26
+K⁻¹ = det(K)⁻¹ · adj(K) mod 26   (modular inverse of determinant required)</span>
+        <ol class="steps">
+          <li>Choose an n×n key matrix K (here, 2×2) whose determinant is coprime with 26 — i.e. invertible mod 26.</li>
+          <li>Convert each block of n letters to numbers (A=0 ... Z=25), forming column vectors.</li>
+          <li>Multiply K by each vector and reduce modulo 26 to get ciphertext numbers, then map back to letters.</li>
+          <li>To decrypt, compute K⁻¹ mod 26 (using the modular inverse of the determinant) and apply the same process to the ciphertext.</li>
+          <li>If the message length isn't a multiple of n, pad with "X" before encrypting.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2><span class="eyebrow">Setup</span>2×2 Key Matrix</h2>
+      <div class="field">
+        <label>Key Matrix K (values 0–25)</label>
+        <div class="matrix-grid" style="grid-template-columns: repeat(2, 1fr); max-width: 220px;">
+          <input type="text" id="hill-k00" value="3">
+          <input type="text" id="hill-k01" value="3">
+          <input type="text" id="hill-k10" value="2">
+          <input type="text" id="hill-k11" value="5">
+        </div>
+        <p class="hint">Default key [[3,3],[2,5]] has determinant 9, which is invertible mod 26. Click "Check Key" to verify any matrix you enter.</p>
+      </div>
+      <div class="btn-row">
+        <button class="action secondary" id="hill-check">Check Key</button>
+      </div>
+      <div class="log" id="hill-key-log">Key status will appear here.</div>
+    </div>
+
+    <div class="panel">
+      <h2><span class="eyebrow">Operation</span>Encrypt / Decrypt</h2>
+      <div class="field">
+        <label for="hill-input">Message (letters only — spaces and punctuation are ignored)</label>
+        <textarea id="hill-input" rows="3" placeholder="Type your message here...">HELP</textarea>
+      </div>
+      <div class="btn-row">
+        <button class="action" id="hill-encrypt">Encrypt</button>
+        <button class="action" id="hill-decrypt">Decrypt</button>
+        <button class="action secondary" id="hill-clear">Clear</button>
+      </div>
+      <div class="output-block">
+        <label>Result</label>
+        <div class="output-text" id="hill-output">—</div>
+      </div>
+      <div class="log" id="hill-log">Block-by-block matrix steps will appear here.</div>
+    </div>
+  </section>
+
+</main>
+
+<footer>Cipher Lab — for learning classical cryptography</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
